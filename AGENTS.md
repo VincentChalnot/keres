@@ -4,11 +4,10 @@
 
 This repository is the whole scope for this agent — the Rust game engine and
 AI. It used to be the `engine/` folder of a monorepo shared with the web
-platform and marketing site; those now live in separate repositories
-([keres-platform](https://github.com/VincentChalnot/keres-platform),
-[keres-website](https://github.com/VincentChalnot/keres-website)). Nothing
-here should assume those repos are checked out alongside this one — the only
-contract with them is the binary HTTP API described in
+platform and marketing site; those now live in separate proprietary
+repositories (`keres-platform`, `keres-website`). Nothing here should assume
+those repos are checked out alongside this one — the only contract with them
+is the binary HTTP API described in
 [`docs/PROTOCOL.md`](docs/PROTOCOL.md) and the published
 `ghcr.io/vincentchalnot/keres/backend` image.
 

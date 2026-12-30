@@ -7,14 +7,13 @@
 > A Rust engine for **Keres**, an original abstract strategy game: rules
 > simpler than chess, tactical depth from a stacking mechanic that has no
 > chess equivalent. This engine is the single source of truth for the
-> rules — the [web platform](https://github.com/VincentChalnot/keres-platform)
+> rules — the [web platform](https://playkeres.com)
 > never interprets game state, it only stores and forwards what this engine
 > produces.
 
 🎮 **[Play online at playkeres.com](https://playkeres.com)** — powered by
-this engine plus [keres-platform](https://github.com/VincentChalnot/keres-platform)
-(Symfony/TypeScript) and [keres-website](https://github.com/VincentChalnot/keres-website)
-(Hugo marketing site). See [`playkeres.com/rules`](https://playkeres.com/rules)
+this engine plus `keres-platform` (Symfony/TypeScript) and `keres-website`
+(Hugo marketing site), both proprietary. See [`playkeres.com/rules`](https://playkeres.com/rules)
 for the full illustrated rules.
 
 ---

@@ -24,9 +24,8 @@ Expect an acknowledgement within a week. There is no bounty programme.
 ## Threat model
 
 This engine is designed to sit **behind a trusted caller** — in practice
-[`keres-platform`](https://github.com/VincentChalnot/keres-platform) — not to
-be exposed directly to end users. That is a deployment assumption, so the
-server does not rely on it:
+`keres-platform`, the proprietary web platform — not to be exposed directly to
+end users. That is a deployment assumption, so the server does not rely on it:
 
 - Every payload is length-checked and strictly decoded before it reaches any
   game logic. Off-board square indices, reserved bit patterns, boards with two
