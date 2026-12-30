@@ -17,9 +17,9 @@
 //! Anything that runs the search uses `--max-depth 1`/`2` or a tiny position,
 //! except the two tests that must exercise the default depth.
 
-use base64::{engine::general_purpose, Engine as _};
+use base64::{Engine as _, engine::general_purpose};
 use keres_engine::{
-    Board, Color, Game, Move, Piece, PieceType, Position, BOARD_DIMENSION, BOARD_SIZE,
+    BOARD_DIMENSION, BOARD_SIZE, Board, Color, Game, Move, Piece, PieceType, Position,
 };
 use std::process::Command;
 

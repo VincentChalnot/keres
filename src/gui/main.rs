@@ -17,10 +17,10 @@ mod symbols;
 #[cfg(target_os = "linux")]
 mod window_icon;
 
-use app::{move_choice_label, App, Mode, Screen};
+use app::{App, Mode, Screen, move_choice_label};
 use keres_engine::{Move, Piece, Position};
 use minifb::{Key, KeyRepeat, MouseButton, MouseMode, Window, WindowOptions};
-use render::{Canvas, BOARD_PX_H, BOARD_PX_W, TILE_H, TILE_W};
+use render::{BOARD_PX_H, BOARD_PX_W, Canvas, TILE_H, TILE_W};
 
 struct Rect {
     x0: i32,
@@ -1034,19 +1034,19 @@ fn draw_board(c: &mut Canvas, app: &App, history_scroll: i32, mouse: Option<(i32
     // land on), it's ambiguous whether clicking merges the stack or just
     // reselects — the arrow makes the stacking outcome unmistakable. Drawn
     // last so it sits on top of the square and piece underneath it.
-    if app.hovered_stack_target() {
-        if let Some(pos) = app.hovered {
-            let (cx, cy) = screen_coord(pos, app.flipped);
-            let tx = gutter + cx * TILE_W;
-            let ty = topbar + cy * TILE_H;
-            c.draw_bitmap(
-                tx + 22,
-                ty - 7,
-                &symbols::symbol_bits(symbols::Symbol::DownArrow),
-                symbols::SYMBOL_W as i32,
-                render::COL_HL_THREAT,
-            );
-        }
+    if app.hovered_stack_target()
+        && let Some(pos) = app.hovered
+    {
+        let (cx, cy) = screen_coord(pos, app.flipped);
+        let tx = gutter + cx * TILE_W;
+        let ty = topbar + cy * TILE_H;
+        c.draw_bitmap(
+            tx + 22,
+            ty - 7,
+            &symbols::symbol_bits(symbols::Symbol::DownArrow),
+            symbols::SYMBOL_W as i32,
+            render::COL_HL_THREAT,
+        );
     }
 
     if app.show_coords {
@@ -1647,162 +1647,159 @@ fn main() {
             app.set_hovered(None);
         }
 
-        if let Some((_, dy)) = window.get_scroll_wheel() {
-            if dy.abs() > 0.01 {
-                match app.screen {
-                    Screen::Playing => {
-                        history_scroll -= dy.signum() as i32;
-                        history_scroll = history_scroll.max(0);
-                    }
-                    Screen::LoadGame => {
-                        load_scroll -= dy.signum() as i32;
-                        load_scroll = load_scroll.max(0);
-                    }
-                    _ => {}
+        if let Some((_, dy)) = window.get_scroll_wheel()
+            && dy.abs() > 0.01
+        {
+            match app.screen {
+                Screen::Playing => {
+                    history_scroll -= dy.signum() as i32;
+                    history_scroll = history_scroll.max(0);
                 }
+                Screen::LoadGame => {
+                    load_scroll -= dy.signum() as i32;
+                    load_scroll = load_scroll.max(0);
+                }
+                _ => {}
             }
         }
 
-        if clicked {
-            if let Some((lx, ly)) = logical_mouse {
-                if app.show_help {
-                    let (got_it, full_rules) = help_modal_buttons(show_coords);
-                    if got_it.contains(lx, ly) {
-                        app.dismiss_help();
-                    } else if full_rules.contains(lx, ly) {
-                        app.dismiss_help();
-                        app.open_rules();
-                    }
-                } else if app.show_rules {
-                    if rules_close_button_rect(show_coords).contains(lx, ly) {
-                        app.close_rules();
-                    }
-                } else {
-                    match app.screen {
-                        Screen::Splash => app.dismiss_splash(),
-                        Screen::Menu => {
-                            for (rect, _label, action) in menu_buttons(show_coords) {
-                                if rect.contains(lx, ly) {
-                                    match action {
-                                        MenuAction::NewGame => app.open_new_game_screen(),
-                                        MenuAction::LoadGame => {
-                                            if save::any_exist() {
-                                                app.open_load_screen();
-                                                load_scroll = 0;
-                                            }
-                                        }
-                                        MenuAction::Rules => app.open_rules(),
-                                        MenuAction::Exit => should_quit = true,
-                                    }
-                                    break;
-                                }
-                            }
-                        }
-                        Screen::NewGame => {
-                            let mut handled = false;
-                            for (i, rect) in menu_level_boxes(show_coords).into_iter().enumerate() {
-                                if rect.contains(lx, ly) {
-                                    app.set_level(i as u8 + 1);
-                                    handled = true;
-                                    break;
-                                }
-                            }
-                            for (rect, _label, mode) in menu_mode_buttons(show_coords) {
-                                if rect.contains(lx, ly) {
-                                    app.start_game(mode);
-                                    history_scroll = 0;
-                                    handled = true;
-                                    break;
-                                }
-                            }
-                            if !handled && new_game_back_button_rect(show_coords).contains(lx, ly) {
-                                app.close_new_game_screen();
-                            }
-                        }
-                        Screen::Playing => {
-                            if let Some(pending) = &app.pending {
-                                if close_button_rect(show_coords).contains(lx, ly) {
-                                    app.cancel_choice();
-                                } else {
-                                    let rects = choice_buttons(pending.options.len(), show_coords);
-                                    for (i, rect) in rects.iter().enumerate() {
-                                        if rect.contains(lx, ly) {
-                                            app.resolve_choice(i);
-                                            break;
+        if clicked && let Some((lx, ly)) = logical_mouse {
+            if app.show_help {
+                let (got_it, full_rules) = help_modal_buttons(show_coords);
+                if got_it.contains(lx, ly) {
+                    app.dismiss_help();
+                } else if full_rules.contains(lx, ly) {
+                    app.dismiss_help();
+                    app.open_rules();
+                }
+            } else if app.show_rules {
+                if rules_close_button_rect(show_coords).contains(lx, ly) {
+                    app.close_rules();
+                }
+            } else {
+                match app.screen {
+                    Screen::Splash => app.dismiss_splash(),
+                    Screen::Menu => {
+                        for (rect, _label, action) in menu_buttons(show_coords) {
+                            if rect.contains(lx, ly) {
+                                match action {
+                                    MenuAction::NewGame => app.open_new_game_screen(),
+                                    MenuAction::LoadGame => {
+                                        if save::any_exist() {
+                                            app.open_load_screen();
+                                            load_scroll = 0;
                                         }
                                     }
+                                    MenuAction::Rules => app.open_rules(),
+                                    MenuAction::Exit => should_quit = true,
                                 }
-                            } else if app.confirm_menu {
-                                let (yes, no) = confirm_menu_buttons(show_coords);
-                                if yes.contains(lx, ly) {
-                                    app.confirm_back_to_menu();
-                                } else if no.contains(lx, ly) {
-                                    app.cancel_menu_confirm();
-                                }
+                                break;
+                            }
+                        }
+                    }
+                    Screen::NewGame => {
+                        let mut handled = false;
+                        for (i, rect) in menu_level_boxes(show_coords).into_iter().enumerate() {
+                            if rect.contains(lx, ly) {
+                                app.set_level(i as u8 + 1);
+                                handled = true;
+                                break;
+                            }
+                        }
+                        for (rect, _label, mode) in menu_mode_buttons(show_coords) {
+                            if rect.contains(lx, ly) {
+                                app.start_game(mode);
+                                history_scroll = 0;
+                                handled = true;
+                                break;
+                            }
+                        }
+                        if !handled && new_game_back_button_rect(show_coords).contains(lx, ly) {
+                            app.close_new_game_screen();
+                        }
+                    }
+                    Screen::Playing => {
+                        if let Some(pending) = &app.pending {
+                            if close_button_rect(show_coords).contains(lx, ly) {
+                                app.cancel_choice();
                             } else {
-                                let mut handled = false;
-                                for (rect, _label, action, enabled) in sidebar_buttons(&app) {
-                                    if enabled && rect.contains(lx, ly) {
+                                let rects = choice_buttons(pending.options.len(), show_coords);
+                                for (i, rect) in rects.iter().enumerate() {
+                                    if rect.contains(lx, ly) {
+                                        app.resolve_choice(i);
+                                        break;
+                                    }
+                                }
+                            }
+                        } else if app.confirm_menu {
+                            let (yes, no) = confirm_menu_buttons(show_coords);
+                            if yes.contains(lx, ly) {
+                                app.confirm_back_to_menu();
+                            } else if no.contains(lx, ly) {
+                                app.cancel_menu_confirm();
+                            }
+                        } else {
+                            let mut handled = false;
+                            for (rect, _label, action, enabled) in sidebar_buttons(&app) {
+                                if enabled && rect.contains(lx, ly) {
+                                    match action {
+                                        SidebarAction::MainMenu => app.request_menu_confirm(),
+                                        SidebarAction::SwitchSides => app.toggle_flip(),
+                                        SidebarAction::Undo => app.undo(),
+                                        SidebarAction::Resign => app.resign(),
+                                        SidebarAction::Rules => app.open_rules(),
+                                    }
+                                    handled = true;
+                                    break;
+                                }
+                            }
+                            if !handled {
+                                for (rect, _label, tab) in sidebar_tab_rects(&app) {
+                                    if rect.contains(lx, ly) {
+                                        app.set_sidebar_tab(tab);
+                                        handled = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if !handled && app.sidebar_tab == app::SidebarTab::Settings {
+                                for (rect, _label, action) in settings_tab_buttons(&app) {
+                                    if rect.contains(lx, ly) {
                                         match action {
-                                            SidebarAction::MainMenu => app.request_menu_confirm(),
-                                            SidebarAction::SwitchSides => app.toggle_flip(),
-                                            SidebarAction::Undo => app.undo(),
-                                            SidebarAction::Resign => app.resign(),
-                                            SidebarAction::Rules => app.open_rules(),
+                                            SettingsAction::Threats => app.toggle_threats(),
+                                            SettingsAction::Coords => app.toggle_coords(),
+                                            SettingsAction::RotateIcons => {
+                                                app.toggle_rotate_opponent_icons()
+                                            }
                                         }
                                         handled = true;
                                         break;
                                     }
                                 }
-                                if !handled {
-                                    for (rect, _label, tab) in sidebar_tab_rects(&app) {
-                                        if rect.contains(lx, ly) {
-                                            app.set_sidebar_tab(tab);
-                                            handled = true;
-                                            break;
-                                        }
-                                    }
-                                }
-                                if !handled && app.sidebar_tab == app::SidebarTab::Settings {
-                                    for (rect, _label, action) in settings_tab_buttons(&app) {
-                                        if rect.contains(lx, ly) {
-                                            match action {
-                                                SettingsAction::Threats => app.toggle_threats(),
-                                                SettingsAction::Coords => app.toggle_coords(),
-                                                SettingsAction::RotateIcons => {
-                                                    app.toggle_rotate_opponent_icons()
-                                                }
-                                            }
-                                            handled = true;
-                                            break;
-                                        }
-                                    }
-                                }
-                                if !handled {
-                                    if let Some(pos) = tile_at(lx, ly, app.flipped, show_coords) {
-                                        app.click_square(pos);
-                                    }
-                                }
+                            }
+                            if !handled && let Some(pos) = tile_at(lx, ly, app.flipped, show_coords)
+                            {
+                                app.click_square(pos);
                             }
                         }
-                        Screen::GameOver => app.back_to_menu(),
-                        Screen::LoadGame => {
-                            if load_back_button_rect(show_coords).contains(lx, ly) {
-                                app.close_load_screen();
-                            } else {
-                                let visible = load_visible_rows(show_coords);
-                                let max_scroll = (app.load_entries.len() as i32 - visible).max(0);
-                                let scroll = load_scroll.clamp(0, max_scroll);
-                                for row in 0..visible {
-                                    let idx = (scroll + row) as usize;
-                                    if idx >= app.load_entries.len() {
-                                        break;
-                                    }
-                                    if load_row_rect(row, show_coords).contains(lx, ly) {
-                                        app.load_selected(idx);
-                                        history_scroll = 0;
-                                        break;
-                                    }
+                    }
+                    Screen::GameOver => app.back_to_menu(),
+                    Screen::LoadGame => {
+                        if load_back_button_rect(show_coords).contains(lx, ly) {
+                            app.close_load_screen();
+                        } else {
+                            let visible = load_visible_rows(show_coords);
+                            let max_scroll = (app.load_entries.len() as i32 - visible).max(0);
+                            let scroll = load_scroll.clamp(0, max_scroll);
+                            for row in 0..visible {
+                                let idx = (scroll + row) as usize;
+                                if idx >= app.load_entries.len() {
+                                    break;
+                                }
+                                if load_row_rect(row, show_coords).contains(lx, ly) {
+                                    app.load_selected(idx);
+                                    history_scroll = 0;
+                                    break;
                                 }
                             }
                         }

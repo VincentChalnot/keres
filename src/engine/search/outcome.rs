@@ -2,7 +2,7 @@
 
 use crate::engine::constants::KING_VALUE;
 use crate::game::{Game, UndoInfo};
-use crate::game_over::{check_game_over, NO_CAPTURE_DRAW_PLIES};
+use crate::game_over::{NO_CAPTURE_DRAW_PLIES, check_game_over};
 
 /// Lowest absolute score that means "the game is decided": a forced king
 /// capture (`KING_VALUE - ply`). Positional scores never get near it — the

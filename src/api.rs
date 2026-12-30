@@ -22,13 +22,13 @@
 //!   through the environment (see [`ApiConfig::from_env`]).
 
 use axum::{
+    Router,
     body::Bytes,
     extract::{DefaultBodyLimit, Path, RawQuery, State},
-    http::{header, HeaderValue, Method, Request, StatusCode},
+    http::{HeaderValue, Method, Request, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{get, post},
-    Router,
 };
 use std::sync::Arc;
 use std::time::Duration;
@@ -40,7 +40,7 @@ use crate::board::BOARD_SIZE;
 use crate::engine::constants::KING_VALUE;
 use crate::engine::constants::{MAX_DEPTH, MAX_LEVEL, MIN_LEVEL};
 use crate::engine::puzzle;
-use crate::engine::search::{root_search, RootSearchResult};
+use crate::engine::search::{RootSearchResult, root_search};
 use crate::engine::types::SearchConfig;
 use crate::game::Game;
 use crate::game_over::GameOverReason;

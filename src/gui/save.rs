@@ -339,12 +339,13 @@ mod tests {
             },
         ];
         let path = new_path(Mode::VsAiBlack);
-        assert!(path
-            .file_name()
-            .unwrap()
-            .to_str()
-            .unwrap()
-            .starts_with("black-"));
+        assert!(
+            path.file_name()
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .starts_with("black-")
+        );
         save(&path, Mode::VsAiBlack, 7, Status::InProgress, &moves);
         let record = load(&path).expect("save should be readable back");
         assert_eq!(record.mode, Mode::VsAiBlack);

@@ -8,9 +8,9 @@
 
 mod common;
 
-use axum::body::Body;
-use axum::http::{header, Method, Request, StatusCode};
 use axum::Router;
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode, header};
 use common::*;
 use keres_engine::api::{self, ApiConfig, CorsPolicy, GAME_BYTES, MOVE_BYTES, PLAY_BYTES};
 use keres_engine::board::{Board, Color, Piece, PieceType, Position};

@@ -29,11 +29,7 @@ impl MoveAnim {
     /// its course (the caller should drop it and draw the real board as-is).
     pub fn progress(&self) -> Option<f32> {
         let t = self.started.elapsed().as_secs_f32() / (MOVE_ANIM_MS as f32 / 1000.0);
-        if t >= 1.0 {
-            None
-        } else {
-            Some(t)
-        }
+        if t >= 1.0 { None } else { Some(t) }
     }
 }
 
@@ -375,13 +371,13 @@ impl App {
     /// Per-frame housekeeping: drops the move-slide animation once it's run
     /// its course. Call once per frame, same as `poll_ai`.
     pub fn tick_anim(&mut self) {
-        if let Some(anim) = &self.anim {
-            if anim.progress().is_none() {
-                self.anim = None;
-                if self.ai_start_pending {
-                    self.ai_start_pending = false;
-                    self.maybe_start_ai();
-                }
+        if let Some(anim) = &self.anim
+            && anim.progress().is_none()
+        {
+            self.anim = None;
+            if self.ai_start_pending {
+                self.ai_start_pending = false;
+                self.maybe_start_ai();
             }
         }
     }
@@ -682,13 +678,13 @@ impl App {
     }
 
     fn try_select(&mut self, pos: Position) {
-        if let Some(piece) = self.game.board.get_piece(&pos) {
-            if piece.color == self.game.color_to_move() {
-                let moves = self.game.get_moves(&pos);
-                if !moves.is_empty() {
-                    self.selected = Some(pos);
-                    self.legal = moves;
-                }
+        if let Some(piece) = self.game.board.get_piece(&pos)
+            && piece.color == self.game.color_to_move()
+        {
+            let moves = self.game.get_moves(&pos);
+            if !moves.is_empty() {
+                self.selected = Some(pos);
+                self.legal = moves;
             }
         }
     }
@@ -765,10 +761,10 @@ pub fn move_choice_label(game: &Game, mv: &Move) -> String {
     let Some(piece) = game.board.get_piece(&mv.from) else {
         return "MOVE".to_string();
     };
-    if mv.unstack {
-        if let Some(top) = piece.top {
-            return format!("MOVE {} ONLY", piece_name(top));
-        }
+    if mv.unstack
+        && let Some(top) = piece.top
+    {
+        return format!("MOVE {} ONLY", piece_name(top));
     }
     if piece.top.is_some() {
         "MOVE WHOLE STACK".to_string()

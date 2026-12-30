@@ -36,14 +36,14 @@
 //! starts each colour-swapped pair of games from a shared random opening so
 //! the sample means something.
 
-use base64::{engine::general_purpose, Engine as _};
+use base64::{Engine as _, engine::general_purpose};
 use clap::{Args, Parser, Subcommand};
 use keres_engine::engine::constants::{
     BISHOP_VALUE, GUARD_VALUE, KING_VALUE, MAX_LEVEL, MIN_LEVEL, SOLDIER_VALUE,
 };
 use keres_engine::engine::search::outcome::DECIDED_SCORE;
 use keres_engine::engine::search::rng::Rng;
-use keres_engine::engine::{root_search, SearchConfig};
+use keres_engine::engine::{SearchConfig, root_search};
 use keres_engine::game_over::GameOverReason;
 use keres_engine::{Game, Move};
 use serde_json::json;
@@ -149,7 +149,7 @@ impl FromStr for Side {
                 _ => {
                     return Err(format!(
                         "unknown key `{key}` (depth, temp, blunder, bdepth, slip, qs, killers)"
-                    ))
+                    ));
                 }
             }
         }
@@ -190,11 +190,7 @@ impl fmt::Display for Side {
 }
 
 fn on_off(b: bool) -> &'static str {
-    if b {
-        "on"
-    } else {
-        "off"
-    }
+    if b { "on" } else { "off" }
 }
 
 fn main() {
@@ -526,11 +522,11 @@ fn run_match(args: &MatchArgs) {
         let (white, black) = if a_white { (a, b) } else { (b, a) };
         let mut game_stats = [SideStats::default(), SideStats::default()];
         let record = play_game(white, black, &opening, args.max_plies, &mut game_stats);
-        if let Some(out) = recorder.as_mut() {
-            if let Err(e) = record_game(out, white, black, opening.len(), &record) {
-                eprintln!("cannot write game record: {e}");
-                std::process::exit(2);
-            }
+        if let Some(out) = recorder.as_mut()
+            && let Err(e) = record_game(out, white, black, opening.len(), &record)
+        {
+            eprintln!("cannot write game record: {e}");
+            std::process::exit(2);
         }
         let (w, bl) = (&game_stats[0], &game_stats[1]);
         let (sa, sb) = if a_white { (w, bl) } else { (bl, w) };

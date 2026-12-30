@@ -12,7 +12,7 @@ mod common;
 
 use common::*;
 use keres_engine::api::{GAME_BYTES, MOVE_BYTES};
-use keres_engine::board::{Board, Color, Piece, PieceType, Position, BOARD_SIZE};
+use keres_engine::board::{BOARD_SIZE, Board, Color, Piece, PieceType, Position};
 use keres_engine::game::Game;
 use keres_engine::moves::{Move, PotentialMove};
 

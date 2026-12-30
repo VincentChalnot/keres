@@ -85,11 +85,11 @@ fn ray_pin_malus(
                     continue;
                 }
                 // Enemy piece.
-                if let Some((_, bv)) = pin_candidate {
-                    if can_pin_along_ray(piece, dist, diagonal) {
-                        let malus = (PINNED_PENALTY_FACTOR * bv as f32) as i32;
-                        return malus;
-                    }
+                if let Some((_, bv)) = pin_candidate
+                    && can_pin_along_ray(piece, dist, diagonal)
+                {
+                    let malus = (PINNED_PENALTY_FACTOR * bv as f32) as i32;
+                    return malus;
                 }
                 break;
             }

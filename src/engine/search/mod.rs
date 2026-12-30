@@ -11,7 +11,7 @@ pub mod rng;
 
 use crate::engine::constants::MAX_KILLER_DEPTH;
 use crate::engine::search::killer::KillerTable;
-use crate::engine::search::loop_detection::{position_counts, LoopDetector, PositionCounts};
+use crate::engine::search::loop_detection::{LoopDetector, PositionCounts, position_counts};
 use crate::engine::search::negamax::negamax;
 use crate::engine::search::rng::Rng;
 use crate::engine::tree_recorder::TreeRecorder;
@@ -269,13 +269,13 @@ fn extract_pv(
 
     while depth <= max_depth {
         let hash = cur_game.board_hash();
-        if let Some(entry) = tt.get(hash) {
-            if let Some(bm) = entry.best_move {
-                pv.push(bm);
-                cur_game.make_unchecked(&bm);
-                depth += 1;
-                continue;
-            }
+        if let Some(entry) = tt.get(hash)
+            && let Some(bm) = entry.best_move
+        {
+            pv.push(bm);
+            cur_game.make_unchecked(&bm);
+            depth += 1;
+            continue;
         }
         break;
     }
@@ -424,17 +424,21 @@ mod tests {
     #[test]
     fn select_root_move_is_deterministic_argmax_at_zero_noise() {
         let results = results_with(&[10, 30, 20]);
-        assert!(picks(&results, &SearchConfig::default(), 50)
-            .iter()
-            .all(|&s| s == 30));
+        assert!(
+            picks(&results, &SearchConfig::default(), 50)
+                .iter()
+                .all(|&s| s == 30)
+        );
     }
 
     #[test]
     fn select_root_move_with_noise_sometimes_picks_a_non_best_move() {
         let results = results_with(&[10, 30, 20]);
-        assert!(picks(&results, &noisy(15.0, 0.0), 200)
-            .iter()
-            .any(|&s| s != 30));
+        assert!(
+            picks(&results, &noisy(15.0, 0.0), 200)
+                .iter()
+                .any(|&s| s != 30)
+        );
     }
 
     #[test]
@@ -447,18 +451,22 @@ mod tests {
     fn a_forced_win_is_always_taken_by_the_fastest_route_without_slips() {
         // An immediate king capture (KV), a slower forced win, quiet moves.
         let results = results_with(&[10, KV - 2, KV, 5]);
-        assert!(picks(&results, &noisy(50.0, 0.0), 500)
-            .iter()
-            .all(|&s| s == KV));
+        assert!(
+            picks(&results, &noisy(50.0, 0.0), 500)
+                .iter()
+                .all(|&s| s == KV)
+        );
     }
 
     #[test]
     fn a_lost_position_is_defended_for_as_long_as_possible_without_slips() {
         // Every move loses the king; the middle one survives longest.
         let results = results_with(&[-(KV - 1), -(KV - 3), -KV]);
-        assert!(picks(&results, &noisy(50.0, 0.0), 500)
-            .iter()
-            .all(|&s| s == -(KV - 3)));
+        assert!(
+            picks(&results, &noisy(50.0, 0.0), 500)
+                .iter()
+                .all(|&s| s == -(KV - 3))
+        );
     }
 
     #[test]

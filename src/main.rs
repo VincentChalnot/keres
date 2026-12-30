@@ -1,10 +1,10 @@
-use base64::{engine::general_purpose, Engine as _};
+use base64::{Engine as _, engine::general_purpose};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use keres_engine::engine::search::root_search;
 use keres_engine::engine::tree_recorder::{TreeFormat, TreeRecorder};
 use keres_engine::engine::types::SearchConfig;
 use keres_engine::moves::Move;
-use keres_engine::{cli_rendering::display_stack, Game, Position, BOARD_DIMENSION, BOARD_SIZE};
+use keres_engine::{BOARD_DIMENSION, BOARD_SIZE, Game, Position, cli_rendering::display_stack};
 use std::time::Instant;
 
 // musl's default allocator has severe lock contention under multi-threading

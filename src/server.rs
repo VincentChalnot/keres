@@ -4,7 +4,7 @@
 //! (`src/api.rs`) so that the integration tests in `tests/api.rs` can drive
 //! the exact same `Router` this binary serves, without a socket.
 
-use keres_engine::api::{router, ApiConfig};
+use keres_engine::api::{ApiConfig, router};
 use std::env;
 use std::net::SocketAddr;
 

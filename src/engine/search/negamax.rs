@@ -46,34 +46,34 @@ pub fn negamax(
     let remaining_depth = (max_depth.saturating_sub(depth)) as u8;
 
     let mut tt_best_move: Option<Move> = None;
-    if config.use_tt {
-        if let Some(ptr) = tt_ptr {
-            // Safety: single-threaded branch; no aliased mutable access.
-            let tt_ref = unsafe { &*ptr };
-            if let Some(entry) = tt_ref.get(hash) {
-                tt_best_move = entry.best_move;
-                if entry.remaining_depth >= remaining_depth {
-                    let score = entry.score;
-                    match entry.bound_type {
-                        BoundType::Exact => {
-                            loop_detector.pop(hash);
-                            return score;
-                        }
-                        BoundType::LowerBound => {
-                            alpha = update_alpha(alpha, score);
-                        }
-                        BoundType::UpperBound => {
-                            let new_beta = beta.min(score);
-                            if should_cutoff(alpha, new_beta) {
-                                loop_detector.pop(hash);
-                                return score;
-                            }
-                        }
-                    }
-                    if should_cutoff(alpha, beta) {
+    if config.use_tt
+        && let Some(ptr) = tt_ptr
+    {
+        // Safety: single-threaded branch; no aliased mutable access.
+        let tt_ref = unsafe { &*ptr };
+        if let Some(entry) = tt_ref.get(hash) {
+            tt_best_move = entry.best_move;
+            if entry.remaining_depth >= remaining_depth {
+                let score = entry.score;
+                match entry.bound_type {
+                    BoundType::Exact => {
                         loop_detector.pop(hash);
                         return score;
                     }
+                    BoundType::LowerBound => {
+                        alpha = update_alpha(alpha, score);
+                    }
+                    BoundType::UpperBound => {
+                        let new_beta = beta.min(score);
+                        if should_cutoff(alpha, new_beta) {
+                            loop_detector.pop(hash);
+                            return score;
+                        }
+                    }
+                }
+                if should_cutoff(alpha, beta) {
+                    loop_detector.pop(hash);
+                    return score;
                 }
             }
         }
@@ -186,12 +186,12 @@ pub fn negamax(
     };
 
     // ── 7. Store in TT ───────────────────────────────────────────────────────
-    if config.use_tt {
-        if let Some(ptr) = tt_ptr {
-            // Safety: single-threaded branch; no aliased mutable access.
-            let tt_mut = unsafe { &mut *ptr };
-            tt_mut.store(hash, remaining_depth, best_score, bound_type, best_move);
-        }
+    if config.use_tt
+        && let Some(ptr) = tt_ptr
+    {
+        // Safety: single-threaded branch; no aliased mutable access.
+        let tt_mut = unsafe { &mut *ptr };
+        tt_mut.store(hash, remaining_depth, best_score, bound_type, best_move);
     }
 
     best_score

@@ -167,7 +167,9 @@ impl Piece {
             Some(top_type) => {
                 // Stacked piece: C UUU LLL
                 if top_type == PieceType::King {
-                    panic!("Invalid piece configuration: King cannot be the top piece of a regular stack (it has a special encoding).");
+                    panic!(
+                        "Invalid piece configuration: King cannot be the top piece of a regular stack (it has a special encoding)."
+                    );
                 }
                 let top_code = top_type as u8; // This is UUU
                 color_bit | (top_code << 3) | bottom_code

@@ -1,4 +1,4 @@
-use crate::board::{Board, Color, PieceType, Position, BOARD_DIMENSION};
+use crate::board::{BOARD_DIMENSION, Board, Color, PieceType, Position};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PotentialMove {
@@ -416,17 +416,17 @@ impl<'a> MoveGenerator<'a> {
     ) {
         for &(dx, dy) in directions {
             for mult in 1..=max_distance {
-                if let Some(target_position) = position.get_new(dx * mult, dy * mult) {
-                    if !self.explore_position(
+                if let Some(target_position) = position.get_new(dx * mult, dy * mult)
+                    && !self.explore_position(
                         position,
                         color,
                         &target_position,
                         is_top,
                         has_top,
                         moves,
-                    ) {
-                        break;
-                    }
+                    )
+                {
+                    break;
                 }
             }
         }
@@ -1167,12 +1167,16 @@ mod tests {
     fn get_moves_is_empty_for_an_empty_square() {
         let board = Board::new();
         // The three middle ranks are empty in the starting position.
-        assert!(MoveGenerator::new(&board, true)
-            .get_moves(&p(4, 4))
-            .is_empty());
-        assert!(MoveGenerator::new(&board, false)
-            .get_moves(&p(4, 4))
-            .is_empty());
+        assert!(
+            MoveGenerator::new(&board, true)
+                .get_moves(&p(4, 4))
+                .is_empty()
+        );
+        assert!(
+            MoveGenerator::new(&board, false)
+                .get_moves(&p(4, 4))
+                .is_empty()
+        );
     }
 
     #[test]
@@ -1183,12 +1187,16 @@ mod tests {
             board.get_piece(&black_soldier).map(|piece| piece.color),
             Some(Color::Black)
         );
-        assert!(MoveGenerator::new(&board, true)
-            .get_moves(&black_soldier)
-            .is_empty());
-        assert!(!MoveGenerator::new(&board, false)
-            .get_moves(&black_soldier)
-            .is_empty());
+        assert!(
+            MoveGenerator::new(&board, true)
+                .get_moves(&black_soldier)
+                .is_empty()
+        );
+        assert!(
+            !MoveGenerator::new(&board, false)
+                .get_moves(&black_soldier)
+                .is_empty()
+        );
     }
 
     #[test]
@@ -1214,13 +1222,13 @@ mod tests {
             let generator = MoveGenerator::new(&board, white_to_move);
             for mv in generator.get_all_moves() {
                 let mover = board.get_piece(&mv.from).unwrap();
-                if let Some(target) = board.get_piece(&mv.to) {
-                    if target.color == mover.color {
-                        assert!(
-                            target.is_stackable(),
-                            "{mv:?} lands on a friendly piece that cannot be stacked on"
-                        );
-                    }
+                if let Some(target) = board.get_piece(&mv.to)
+                    && target.color == mover.color
+                {
+                    assert!(
+                        target.is_stackable(),
+                        "{mv:?} lands on a friendly piece that cannot be stacked on"
+                    );
                 }
             }
         }
@@ -1352,9 +1360,11 @@ mod tests {
             }]
         );
         // The soldier's other diagonal is an ordinary unstackable move.
-        assert!(moves
-            .iter()
-            .any(|m| m.to == p(5, 3) && m.unstackable && !m.force_unstack));
+        assert!(
+            moves
+                .iter()
+                .any(|m| m.to == p(5, 3) && m.unstackable && !m.force_unstack)
+        );
     }
 
     #[test]

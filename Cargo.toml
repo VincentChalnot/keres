@@ -1,7 +1,7 @@
 [package]
 name = "keres"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 authors = ["Vincent Chalnot"]
 description = "A library for the abstract game Keres"
 license = "GPL-3.0-only"

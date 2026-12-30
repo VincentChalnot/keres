@@ -213,13 +213,14 @@ pub fn analyze_puzzle(
             themes,
         };
 
-        if plies < max_plies && !game.is_game_over() {
-            if let Some(reply) = root_search(&game, &reference, None).best_move {
-                game.make(&reply);
-                plies += 1;
-                step.reply = Some(reply);
-                step.material_after_reply = material_i16(&game.board);
-            }
+        if plies < max_plies
+            && !game.is_game_over()
+            && let Some(reply) = root_search(&game, &reference, None).best_move
+        {
+            game.make(&reply);
+            plies += 1;
+            step.reply = Some(reply);
+            step.material_after_reply = material_i16(&game.board);
         }
         let line_goes_on = step.reply.is_some();
         analysis.steps.push(step);

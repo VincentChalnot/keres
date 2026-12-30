@@ -1,5 +1,5 @@
-use crate::board::{Board, Color, Piece, Position, BOARD_SIZE};
-use crate::game_over::{check_game_over_with_repetition, check_promotion, GameOverReason};
+use crate::board::{BOARD_SIZE, Board, Color, Piece, Position};
+use crate::game_over::{GameOverReason, check_game_over_with_repetition, check_promotion};
 use crate::moves::{Move, MoveGenerator, PotentialMove};
 use ahash::RandomState;
 use once_cell::sync::Lazy;
@@ -1376,7 +1376,7 @@ mod tests {
 
     #[test]
     fn find_missed_king_captures() {
-        use base64::{engine::general_purpose, Engine as _};
+        use base64::{Engine as _, engine::general_purpose};
 
         let b64 = "Tx6XEEkcAQrBHIsEPhqABDYXiQa4UpRSuRIWD7sYkw6lXI8PPBkeFDIUhgKlDp8eqEoEBkUivQrEAg1UhQMNFJ0KjAoHBKgVyx0rUbkSlQU0FaIQuxWhFQgNKyNOHsYnmgiLCdAjTyi8ItAnEQcTDqUXggFHBIMKDgWcDq8SHQ8uEx4TpQrPZkwhTydFJ00nOhgmD5UUziJCHUUVOiIqDEgJGBESAKIngA0eCwgClgpKHA==";
         let move_bytes = general_purpose::STANDARD.decode(b64).unwrap();
@@ -1394,18 +1394,19 @@ mod tests {
             let mut king_capture_moves = Vec::new();
             for pm in &all_moves {
                 for m in pm.to_moves() {
-                    if let Some(piece) = game.board.get_piece(&m.to) {
-                        if piece.is_king() && piece.color != game.color_to_move() {
-                            let from_piece = game
-                                .board
-                                .get_piece(&m.from)
-                                .map(|p| format!("{:?}/{:?}", p.bottom, p.top))
-                                .unwrap_or("?".to_string());
-                            king_capture_moves.push(format!(
-                                "{} from {} to {} (piece: {})",
-                                m, m.from, m.to, from_piece
-                            ));
-                        }
+                    if let Some(piece) = game.board.get_piece(&m.to)
+                        && piece.is_king()
+                        && piece.color != game.color_to_move()
+                    {
+                        let from_piece = game
+                            .board
+                            .get_piece(&m.from)
+                            .map(|p| format!("{:?}/{:?}", p.bottom, p.top))
+                            .unwrap_or("?".to_string());
+                        king_capture_moves.push(format!(
+                            "{} from {} to {} (piece: {})",
+                            m, m.from, m.to, from_piece
+                        ));
                     }
                 }
             }

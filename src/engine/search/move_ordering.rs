@@ -33,13 +33,13 @@ fn score_move(
     }
 
     // 2. Captures: MVV-LVA using weighted values.
-    if let Some(victim) = game.board.get_piece(&mv.to) {
-        if victim.color != game.color_to_move() {
-            let attacker = game.board.get_piece(&mv.from).unwrap();
-            let victim_val = weighted_value(victim, mv.to, game);
-            let attacker_val = weighted_value(attacker, mv.from, game);
-            return 50_000 + victim_val - attacker_val;
-        }
+    if let Some(victim) = game.board.get_piece(&mv.to)
+        && victim.color != game.color_to_move()
+    {
+        let attacker = game.board.get_piece(&mv.from).unwrap();
+        let victim_val = weighted_value(victim, mv.to, game);
+        let attacker_val = weighted_value(attacker, mv.from, game);
+        return 50_000 + victim_val - attacker_val;
     }
 
     // 3. Killer moves.
@@ -89,10 +89,10 @@ pub fn order_captures(moves: &mut Vec<Move>, game: &Game) {
 /// Return true if `mv` is a capture or a promotion.
 pub fn is_capture_or_promotion(mv: &Move, game: &Game) -> bool {
     // Capture: enemy piece at destination.
-    if let Some(dest) = game.board.get_piece(&mv.to) {
-        if dest.color != game.color_to_move() {
-            return true;
-        }
+    if let Some(dest) = game.board.get_piece(&mv.to)
+        && dest.color != game.color_to_move()
+    {
+        return true;
     }
     // Promotion: moving piece is a soldier and destination is the promotion rank.
     if let Some(piece) = game.board.get_piece(&mv.from) {

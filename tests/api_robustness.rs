@@ -18,9 +18,9 @@ mod common;
 
 use common::*;
 
+use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
-use axum::Router;
 use keres_engine::api::{
     self, ApiConfig, DEFAULT_MAX_HISTORY_MOVES, GAME_BYTES, MOVE_BYTES, PLAY_BYTES,
 };

@@ -1,6 +1,6 @@
 use crate::{Game, Piece, PieceType};
-use base64::engine::general_purpose;
 use base64::Engine;
+use base64::engine::general_purpose;
 
 pub fn display_stack(piece: &Piece) -> String {
     let mut output: String = String::new();
@@ -37,8 +37,8 @@ pub fn piece_to_char(piece_type: &PieceType) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::board::{Color, Position};
     use crate::Move;
+    use crate::board::{Color, Position};
 
     /// Every piece type with the letter the CLI renders it as.
     const LETTERS: [(PieceType, &str); 8] = [

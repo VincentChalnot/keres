@@ -10,7 +10,7 @@ pub mod tt;
 pub mod types;
 
 pub use eval::evaluate_absolute;
-pub use search::{root_search, RootSearchResult, SearchStats};
+pub use search::{RootSearchResult, SearchStats, root_search};
 pub use types::SearchConfig;
 
 /// Run an engine search on `game` and return the best move.

@@ -7,9 +7,9 @@
 
 #![allow(dead_code)] // Each test binary uses a different subset.
 
+use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderValue, Method, Request, StatusCode};
-use axum::Router;
 use http_body_util::BodyExt;
 use keres_engine::api::{self, ApiConfig};
 use tower::ServiceExt;

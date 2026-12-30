@@ -26,8 +26,8 @@
 
 use crate::moves::Move;
 use std::io::{BufWriter, Write};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Write buffer size: large enough that the lock-and-write per node rarely
 /// turns into a syscall.
@@ -146,8 +146,7 @@ mod tests {
         recorder.record(child, parent, 1, &mv, -42);
         recorder.record(parent, 0, 0, &mv, 100_000);
         recorder.flush();
-        let out = buf.lock().unwrap().clone();
-        out
+        buf.lock().unwrap().clone()
     }
 
     #[test]

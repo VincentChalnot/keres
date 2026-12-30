@@ -18,21 +18,13 @@ pub const SIDEBAR_W: i32 = 300;
 /// coordinates are hidden, so the board fills that space instead of leaving
 /// it as empty background — see `logical_w`/`logical_h`.
 pub fn gutter(show_coords: bool) -> i32 {
-    if show_coords {
-        26
-    } else {
-        0
-    }
+    if show_coords { 26 } else { 0 }
 }
 
 /// Margin above the board; collapses together with `gutter` when
 /// coordinates are hidden.
 pub fn topbar(show_coords: bool) -> i32 {
-    if show_coords {
-        20
-    } else {
-        0
-    }
+    if show_coords { 20 } else { 0 }
 }
 
 pub fn board_w(show_coords: bool) -> i32 {
